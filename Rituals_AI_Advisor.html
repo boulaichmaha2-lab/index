@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rituals — Your Personal Advisor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --cream:#FBF4E8;--cream-2:#F3E8D6;--paper:#FFFCF6;
+    --ink:#332B22;--ink-soft:#7A6E5C;
+    --terra:#C97B56;--terra-deep:#A85F3E;
+    --sage:#8A9A72;--sage-deep:#5E6E48;
+    --gold:#C9A15A;--line:rgba(51,43,34,0.12);
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{background:var(--cream);color:var(--ink);font-family:'Inter',sans-serif;-webkit-font-smoothing:antialiased;min-height:100vh;}
+
+  /* ── HEADER ── */
+  .header{padding:28px 32px 0;display:flex;align-items:center;gap:12px;}
+  .logo-ring{position:relative;width:32px;height:32px;}
+  .logo-ring svg{position:absolute;inset:0;}
+  .brand-label{font-family:'Fraunces',serif;font-size:14px;letter-spacing:0.15em;text-transform:uppercase;color:var(--terra-deep);}
+
+  /* ── MAIN WRAP ── */
+  .wrap{max-width:680px;margin:0 auto;padding:36px 24px 80px;}
+  .eyebrow{font-size:11.5px;letter-spacing:0.18em;text-transform:uppercase;color:var(--sage-deep);margin-bottom:12px;display:flex;align-items:center;gap:9px;font-weight:600;}
+  .eyebrow::before{content:"";width:18px;height:1px;background:var(--sage-deep);flex-shrink:0;}
+  h1{font-family:'Fraunces',serif;font-weight:600;font-size:42px;line-height:1.08;margin-bottom:14px;letter-spacing:-0.01em;}
+  .sub{font-size:15.5px;color:var(--ink-soft);line-height:1.65;margin-bottom:36px;max-width:500px;}
+
+  /* ── PROGRESS ── */
+  .progress{display:flex;gap:7px;margin-bottom:30px;}
+  .progress span{flex:1;height:5px;border-radius:6px;background:var(--cream-2);transition:background .3s;}
+  .progress span.done{background:var(--terra);}
+
+  /* ── QUIZ CARD ── */
+  .card{background:var(--paper);border:1px solid var(--line);border-radius:22px;padding:34px 30px;box-shadow:0 2px 12px rgba(51,43,34,0.05);}
+  .q-meta{font-size:11px;letter-spacing:0.1em;text-transform:uppercase;color:var(--sage-deep);margin-bottom:10px;font-weight:600;}
+  .q-text{font-family:'Fraunces',serif;font-size:24px;font-weight:600;margin-bottom:26px;line-height:1.3;}
+  .options{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+  .opt{text-align:left;background:var(--cream);border:1.5px solid transparent;border-radius:14px;padding:16px 18px;font-family:'Inter',sans-serif;font-size:14px;color:var(--ink);cursor:pointer;transition:border-color .15s,background .15s,transform .1s;width:100%;}
+  .opt:hover{border-color:var(--terra);background:var(--paper);}
+  .opt:active{transform:scale(0.97);}
+  .opt-label{font-weight:600;display:block;margin-bottom:2px;}
+  .opt-sub{font-size:12.5px;color:var(--ink-soft);}
+  .nav-row{display:flex;margin-top:16px;}
+  .back-btn{background:none;border:none;color:var(--ink-soft);font-size:13px;cursor:pointer;font-family:'Inter',sans-serif;padding:4px 0;}
+  .back-btn:hover{color:var(--ink);}
+  .back-btn:disabled{opacity:0;pointer-events:none;}
+
+  /* ── FREE TEXT ── */
+  .free-wrap{display:flex;flex-direction:column;gap:12px;}
+  .free-note{font-size:13.5px;color:var(--ink-soft);margin-bottom:4px;}
+  input[type=text]{font-family:'Inter',sans-serif;font-size:14.5px;padding:14px 16px;border:1.5px solid var(--line);background:var(--cream);border-radius:13px;color:var(--ink);width:100%;}
+  input[type=text]:focus{outline:none;border-color:var(--terra);}
+  .submit-btn{background:var(--terra);color:#FFFCF6;border:none;padding:15px 28px;font-family:'Inter',sans-serif;font-size:13.5px;font-weight:600;letter-spacing:0.05em;text-transform:uppercase;cursor:pointer;border-radius:30px;align-self:flex-start;transition:background .15s,transform .1s;}
+  .submit-btn:hover{background:var(--terra-deep);}
+  .submit-btn:active{transform:scale(0.97);}
+
+  /* ── LOADING ── */
+  .loading{display:none;flex-direction:column;align-items:center;gap:18px;padding:64px 0;}
+  .spin-ring{width:36px;height:36px;border-radius:50%;border:2.5px solid var(--cream-2);border-top-color:var(--terra);animation:rot .85s linear infinite;}
+  @keyframes rot{to{transform:rotate(360deg);}}
+  .loading-text{font-size:14px;color:var(--ink-soft);font-style:italic;font-family:'Fraunces',serif;}
+
+  /* ── ERROR ── */
+  .error-box{background:#F7E5DC;border-radius:14px;padding:18px 22px;font-size:13.5px;color:#8A4326;display:none;margin-top:14px;}
+
+  /* ── RESULT ── */
+  .result{display:none;}
+  .result.show{display:block;animation:fadein .45s ease;}
+  @keyframes fadein{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
+
+  .result-card{background:var(--paper);border:1px solid var(--line);border-radius:24px;padding:36px 30px;box-shadow:0 2px 16px rgba(51,43,34,0.06);}
+
+  /* collection header */
+  .coll-eyebrow{font-size:11px;letter-spacing:0.14em;text-transform:uppercase;color:var(--sage-deep);font-weight:600;margin-bottom:8px;}
+  .coffret-name{font-family:'Fraunces',serif;font-size:30px;font-weight:700;line-height:1.15;margin-bottom:10px;}
+  .coffret-tag{font-size:15px;color:var(--ink-soft);line-height:1.65;margin-bottom:28px;}
+
+  /* hero image strip */
+  .hero-strip{display:flex;gap:10px;margin-bottom:28px;height:130px;}
+  .hero-img{flex:1;border-radius:14px;overflow:hidden;position:relative;background:var(--cream-2);}
+  .hero-img img{width:100%;height:100%;object-fit:cover;display:block;transition:opacity .3s;}
+  .hero-img .img-label{position:absolute;bottom:0;left:0;right:0;padding:8px 10px;font-size:11px;font-weight:600;letter-spacing:0.07em;text-transform:uppercase;color:#fff;background:linear-gradient(0deg,rgba(51,43,34,.62),transparent);}
+
+  /* product list */
+  .product-list{display:flex;flex-direction:column;border-top:1px solid var(--line);margin-bottom:22px;}
+  .product-row{display:flex;align-items:flex-start;gap:14px;padding:16px 0;border-bottom:1px solid var(--line);}
+  .product-thumb{width:62px;height:62px;border-radius:12px;overflow:hidden;flex-shrink:0;background:var(--cream-2);position:relative;}
+  .product-thumb img{width:100%;height:100%;object-fit:cover;display:block;transition:opacity .3s;}
+  .product-thumb .img-placeholder{width:100%;height:100%;display:flex;align-items:center;justify-content:center;}
+  .product-info{flex:1;min-width:0;}
+  .product-name{font-weight:600;font-size:14.5px;margin-bottom:3px;}
+  .product-desc{font-size:13px;color:var(--ink-soft);line-height:1.55;}
+  .product-price{font-size:13.5px;color:var(--ink-soft);white-space:nowrap;font-variant-numeric:tabular-nums;flex-shrink:0;padding-top:2px;}
+
+  .total-row{display:flex;justify-content:space-between;align-items:baseline;padding:14px 0 0;}
+  .total-label{font-size:12px;letter-spacing:0.08em;text-transform:uppercase;color:var(--ink-soft);font-weight:600;}
+  .total-price{font-family:'Fraunces',serif;font-size:23px;color:var(--terra-deep);font-weight:700;}
+
+  /* why box */
+  .why-box{background:var(--cream-2);border-radius:16px;padding:22px 24px;margin:26px 0;}
+  .why-label{font-size:11px;letter-spacing:0.1em;text-transform:uppercase;color:var(--terra-deep);font-weight:600;margin-bottom:8px;}
+  .why-text{font-size:14.5px;line-height:1.65;color:var(--ink);}
+
+  /* ritual tip */
+  .ritual-tip{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;color:var(--ink-soft);line-height:1.65;margin-bottom:28px;}
+  .tip-dot{width:7px;height:7px;border-radius:50%;background:var(--terra);flex-shrink:0;margin-top:6px;}
+
+  .ghost-btn{background:none;border:1.5px solid var(--line);color:var(--ink);padding:13px 24px;font-size:13px;font-weight:600;letter-spacing:0.04em;text-transform:uppercase;cursor:pointer;border-radius:30px;font-family:'Inter',sans-serif;transition:border-color .15s;}
+  .ghost-btn:hover{border-color:var(--terra);}
+
+  /* botanical deco */
+  .deco{pointer-events:none;position:fixed;opacity:0.07;}
+  .deco-tl{top:-20px;left:-30px;}
+  .deco-br{bottom:-20px;right:-30px;transform:rotate(180deg);}
+
+  @media(max-width:520px){
+    .options{grid-template-columns:1fr;}
+    h1{font-size:32px;}
+    .card,.result-card{padding:26px 20px;border-radius:18px;}
+    .hero-strip{height:100px;}
+  }
+</style>
+</head>
+<body>
+
+<svg class="deco deco-tl" width="260" height="260" viewBox="0 0 260 260" fill="none">
+  <path d="M10,130 Q50,10 130,30 Q200,50 240,130" stroke="#8A9A72" stroke-width="1.5" fill="none"/>
+  <path d="M30,160 Q70,60 150,80 Q210,95 245,170" stroke="#C97B56" stroke-width="1" fill="none"/>
+  <circle cx="130" cy="30" r="5" fill="#C9A15A" opacity="0.6"/>
+  <circle cx="240" cy="130" r="3" fill="#8A9A72" opacity="0.6"/>
+</svg>
+<svg class="deco deco-br" width="260" height="260" viewBox="0 0 260 260" fill="none">
+  <path d="M10,130 Q50,10 130,30 Q200,50 240,130" stroke="#8A9A72" stroke-width="1.5" fill="none"/>
+  <path d="M30,160 Q70,60 150,80 Q210,95 245,170" stroke="#C97B56" stroke-width="1" fill="none"/>
+</svg>
+
+<div class="header">
+  <div class="logo-ring">
+    <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+      <circle cx="16" cy="16" r="14" stroke="#C97B56" stroke-width="1"/>
+      <circle cx="16" cy="16" r="10" stroke="#C9A15A" stroke-width="1"/>
+      <circle cx="16" cy="16" r="5.5" stroke="#8A9A72" stroke-width="1"/>
+      <circle cx="16" cy="16" r="2" fill="#C97B56"/>
+    </svg>
+  </div>
+  <span class="brand-label">Rituals</span>
+</div>
+
+<div class="wrap">
+  <p class="eyebrow">Personal advisor</p>
+  <h1>Find your ritual</h1>
+  <p class="sub">A few gentle questions, and we'll compose a small coffret chosen for how you actually live — not a generic bestseller list.</p>
+
+  <div class="progress" id="progress"></div>
+  <div id="quiz-area"></div>
+  <div class="loading" id="loading">
+    <div class="spin-ring"></div>
+    <p class="loading-text" id="loading-text">Composing your ritual…</p>
+  </div>
+  <div class="error-box" id="error-box"></div>
+  <div class="result" id="result"></div>
+</div>
+
+<script>
+(function(){
+  var questions=[
+    {key:'moment',text:'When do you most need a moment to yourself?',meta:'Daily rhythm',options:[
+      {v:'morning',label:'Morning',sub:'Before the day takes over'},
+      {v:'midday',label:'Midday',sub:'A short reset between tasks'},
+      {v:'evening',label:'Evening',sub:'Winding down before bed'},
+      {v:'weekend',label:'Weekends',sub:'A slower, longer pause'}]},
+    {key:'need',text:'What are you usually looking for in that moment?',meta:'Emotional goal',options:[
+      {v:'calm',label:'Calm',sub:'Lowering stress and tension'},
+      {v:'energy',label:'Energy',sub:'A lift, mentally and physically'},
+      {v:'sleep',label:'Better sleep',sub:'Winding the body down'},
+      {v:'confidence',label:'Confidence',sub:'Feeling put together'}]},
+    {key:'scent',text:'Which scent family do you gravitate toward?',meta:'Sensory preference',options:[
+      {v:'floral',label:'Floral',sub:'Light, soft, romantic'},
+      {v:'woody',label:'Woody and warm',sub:'Grounding, sandalwood, amber'},
+      {v:'fresh',label:'Fresh and citrus',sub:'Clean, green, energising'},
+      {v:'spiced',label:'Spiced and oriental',sub:'Rich, cardamom, incense'}]},
+    {key:'format',text:'How do you prefer to use a new ritual?',meta:'Format preference',options:[
+      {v:'shower',label:'In the shower',sub:'Foams, scrubs, shower oils'},
+      {v:'skincare',label:'Skincare first',sub:'Creams, serums, body lotion'},
+      {v:'home',label:'In the home',sub:'Candles, diffusers, fragrance sticks'},
+      {v:'onthego',label:'On the go',sub:'Hand creams, perfume, mists'}]},
+    {key:'budget',text:'What budget feels right for a coffret?',meta:'Investment',options:[
+      {v:'under40',label:'Under 40 EUR',sub:'A focused, simple set'},
+      {v:'40to70',label:'40 to 70 EUR',sub:'A well-rounded ritual'},
+      {v:'70to110',label:'70 to 110 EUR',sub:'A fuller, gift-worthy set'},
+      {v:'nolimit',label:'No limit',sub:'The complete experience'}]}
+  ];
+
+  var answers={},step=0;
+  var quizArea=document.getElementById('quiz-area');
+  var progressEl=document.getElementById('progress');
+
+  function renderProgress(){
+    progressEl.innerHTML='';
+    for(var i=0;i<questions.length;i++){
+      var s=document.createElement('span');
+      if(i<step)s.className='done';
+      progressEl.appendChild(s);
+    }
+  }
+
+  function renderQuestion(){
+    renderProgress();
+    var q=questions[step];
+    var h='<div class="card">';
+    h+='<p class="q-meta">'+q.meta+' &middot; '+(step+1)+' of '+questions.length+'</p>';
+    h+='<p class="q-text">'+q.text+'</p>';
+    h+='<div class="options">';
+    q.options.forEach(function(o){
+      h+='<button class="opt" data-key="'+q.key+'" data-val="'+o.v+'"><span class="opt-label">'+o.label+'</span><span class="opt-sub">'+o.sub+'</span></button>';
+    });
+    h+='</div>';
+    h+='<div class="nav-row"><button class="back-btn" id="back-btn"'+(step===0?' disabled':'')+'>&#8592; Back</button></div>';
+    h+='</div>';
+    quizArea.innerHTML=h;
+    quizArea.querySelectorAll('.opt').forEach(function(b){
+      b.addEventListener('click',function(){
+        answers[b.getAttribute('data-key')]=b.getAttribute('data-val');
+        step++;
+        if(step<questions.length)renderQuestion();
+        else renderFreeText();
+      });
+    });
+    var back=document.getElementById('back-btn');
+    if(back)back.addEventListener('click',function(){if(step>0){step--;renderQuestion();}});
+  }
+
+  function renderFreeText(){
+    renderProgress();
+    var h='<div class="card">';
+    h+='<p class="q-meta">Optional &middot; last step</p>';
+    h+='<p class="q-text">Anything specific you want it to address?</p>';
+    h+='<p class="free-note">Skin concerns, a season, a gift recipient — or leave blank.</p>';
+    h+='<div class="free-wrap"><input type="text" id="free-input" placeholder="e.g. dry skin, gift for my mum, autumn mornings" />';
+    h+='<button class="submit-btn" id="reveal-btn">Reveal my ritual &#8594;</button></div>';
+    h+='<div class="nav-row" style="margin-top:18px;"><button class="back-btn" id="back-btn2">&#8592; Back</button></div>';
+    h+='</div>';
+    quizArea.innerHTML=h;
+    document.getElementById('reveal-btn').addEventListener('click',function(){
+      answers.notes=document.getElementById('free-input').value.trim();
+      getRecommendation();
+    });
+    document.getElementById('back-btn2').addEventListener('click',function(){
+      step=questions.length-1;renderQuestion();
+    });
+  }
+
+  var msgs=["Reading through your answers…","Matching scent families…","Composing your ritual…","Selecting the products…"];
+
+  function buildSystem(){
+    return [
+      "You are a warm, knowledgeable Rituals Cosmetics advisor in France.",
+      "Rituals is a Dutch beauty brand (est. 2000) known for ritual-based self-care organised into themed collections.",
+      "Collections: The Ritual of Sakura (rice milk and cherry blossom, soothing, pink/white), The Ritual of Jing (jasmine and lotus, calming and sleep, deep blue/green), The Ritual of Hammam (eucalyptus and mint, purifying, terracotta/dark), The Ritual of Ayurveda (Indian rose and sweet almond, grounding, warm orange/gold), The Ritual of Mehr (sweet almond and rice milk, comforting, soft pink/peach), The Ritual of Namaste (lotus and rice milk, balancing, gold/sand), The Ritual of Karma (sweet orange and cedarwood, energising, burnt orange/black), The Ritual of Samurai (bamboo, energising for men, dark/silver), Private Collection (rose and oud, luxury, midnight blue/gold).",
+      "Products per collection: shower foam, shower oil, body scrub, body cream, hand balm, fragrance sticks, scented candle, and sometimes an eau de parfum.",
+      "Given the customer answers, recommend ONE coffret (3 to 5 products, themed set).",
+      "For each product include an image_query field: a short English phrase (3 to 5 words) like 'sakura cherry blossom body cream' that would find a nice product photo on a stock image site.",
+      "Also include a hero_query: a 3 to 5 word phrase for a mood/lifestyle image representing the whole coffret (e.g. 'serene morning bath ritual').",
+      "Respond with ONLY a single valid JSON object, no markdown, no code fences, no text outside the JSON.",
+      "Schema: { coffret_name: string, collection: string, tagline: string (max 22 words, no exclamation marks), hero_query: string, products: [ { name: string, description: string (max 18 words), price_eur: number, image_query: string } ], total_price_eur: number, why: string (max 65 words, second person, reference at least 2 of their answers), ritual_tip: string (max 28 words) }",
+      "Keep prices realistic for a French premium cosmetics brand (items 8 to 35 EUR). Total must match budget band."
+    ].join(" ");
+  }
+
+  function getRecommendation(){
+    quizArea.innerHTML='';
+    document.getElementById('error-box').style.display='none';
+    var loadEl=document.getElementById('loading');
+    var loadTxt=document.getElementById('loading-text');
+    loadEl.style.display='flex';
+    var mi=0;
+    loadTxt.textContent=msgs[0];
+    var iv=setInterval(function(){mi=(mi+1)%msgs.length;loadTxt.textContent=msgs[mi];},1400);
+
+    var userMsg="Customer answers: "+JSON.stringify(answers)+". Compose the coffret now.";
+
+    fetch("https://api.anthropic.com/v1/messages",{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({
+        model:"claude-sonnet-4-6",
+        max_tokens:1200,
+        system:buildSystem(),
+        messages:[{role:"user",content:userMsg}]
+      })
+    })
+    .then(function(r){return r.json();})
+    .then(function(data){
+      clearInterval(iv);
+      loadEl.style.display='none';
+      if(!data||!data.content){showError("Could not reach the advisor. Please try again.");return;}
+      var raw=data.content.filter(function(b){return b.type==='text';}).map(function(b){return b.text;}).join('').trim();
+      raw=raw.replace(/^```json/i,'').replace(/^```/,'').replace(/```$/,'').trim();
+      var parsed;
+      try{parsed=JSON.parse(raw);}catch(e){showError("Could not read the recommendation. Please try again.");return;}
+      renderResult(parsed);
+    })
+    .catch(function(){
+      clearInterval(iv);
+      loadEl.style.display='none';
+      showError("Something went wrong. Please try again.");
+    });
+  }
+
+  function showError(msg){
+    var b=document.getElementById('error-box');
+    b.textContent=msg;b.style.display='block';
+  }
+
+  function fmt(n){
+    var v=Number(n);if(isNaN(v))v=0;
+    return v.toFixed(2).replace('.',',')+' EUR';
+  }
+
+  function unsplashUrl(query,w,h){
+    return "https://source.unsplash.com/"+w+"x"+h+"/?"+encodeURIComponent(query+",cosmetics,beauty");
+  }
+
+  function renderResult(r){
+    var el=document.getElementById('result');
+
+    // hero strip — 3 images from the hero query + scent variations
+    var heroImgs='';
+    var heroTerms=[r.hero_query||'ritual wellness','skincare luxury',r.collection||'wellness'];
+    heroTerms.forEach(function(q){
+      heroImgs+='<div class="hero-img"><img src="'+unsplashUrl(q,400,260)+'" alt="" loading="lazy" onerror="this.style.display=\'none\'"/></div>';
+    });
+
+    // products
+    var prods='';
+    (r.products||[]).forEach(function(p){
+      prods+='<div class="product-row">';
+      prods+='<div class="product-thumb"><img src="'+unsplashUrl(p.image_query||'cosmetics bottle',124,124)+'" alt="'+p.name+'" loading="lazy" onerror="this.parentNode.innerHTML=\'<div class=\\\"img-placeholder\\\"><svg width=\\\"22\\\" height=\\\"22\\\" viewBox=\\\"0 0 22 22\\\" fill=\\\"none\\\"><circle cx=\\\"11\\\" cy=\\\"11\\\" r=\\\"9\\\" stroke=\\\"#C97B56\\\" stroke-width=\\\"1\\\"/><circle cx=\\\"11\\\" cy=\\\"11\\\" r=\\\"5\\\" stroke=\\\"#C9A15A\\\" stroke-width=\\\"1\\\"/></svg></div>\'"/></div>';
+      prods+='<div class="product-info"><p class="product-name">'+p.name+'</p><p class="product-desc">'+(p.description||'')+'</p></div>';
+      prods+='<div class="product-price">'+fmt(p.price_eur)+'</div>';
+      prods+='</div>';
+    });
+
+    var html='<div class="result-card">';
+    html+='<p class="coll-eyebrow">'+(r.collection||'')+'</p>';
+    html+='<h2 class="coffret-name">'+(r.coffret_name||'Your personal ritual')+'</h2>';
+    html+='<p class="coffret-tag">'+(r.tagline||'')+'</p>';
+    html+='<div class="hero-strip">'+heroImgs+'</div>';
+    html+='<div class="product-list">'+prods+'</div>';
+    html+='<div class="total-row"><span class="total-label">Coffret total</span><span class="total-price">'+fmt(r.total_price_eur)+'</span></div>';
+    html+='<div class="why-box"><p class="why-label">Why this is yours</p><p class="why-text">'+(r.why||'')+'</p></div>';
+    if(r.ritual_tip){
+      html+='<div class="ritual-tip"><span class="tip-dot"></span><span><strong style="color:var(--ink);font-weight:600;">Ritual tip — </strong>'+r.ritual_tip+'</span></div>';
+    }
+    html+='<button class="ghost-btn" id="restart-btn">Start over &#8592;</button>';
+    html+='</div>';
+
+    el.innerHTML=html;
+    el.classList.add('show');
+    document.getElementById('restart-btn').addEventListener('click',function(){
+      answers={};step=0;
+      el.classList.remove('show');el.innerHTML='';
+      renderQuestion();
+    });
+  }
+
+  renderQuestion();
+})();
+</script>
+</body>
+</html>
